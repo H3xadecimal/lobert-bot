@@ -87,11 +87,14 @@ function execute(interaction) {
                 return interaction.reply({ content: 'No open lobbies.', ephemeral: true });
             }
             const lines = open.map(lobby => {
+                var _a;
                 const game = lobby.game.replace(/[\r\n]/g, ' ').replace(/([\\*_`~|\[\]])/g, '\\$1');
                 const schedule = lobby.startsAt === undefined
                     ? 'Not scheduled'
                     : `<t:${Math.floor(lobby.startsAt / 1000)}:f>`;
-                return `**${game}** (${lobby.players.length}/${lobby.size}) — <@${lobby.creatorId}>\n${schedule}`;
+                const players = lobby.players.map(id => `<@${id}>`).join(', ') || '*Empty*';
+                const messageUrl = `https://discord.com/channels/${(_a = interaction.guildId) !== null && _a !== void 0 ? _a : '@me'}/${lobby.channelId}/${lobby.id}`;
+                return `**${game}** (${lobby.players.length}/${lobby.size}) — <@${lobby.creatorId}>\nPlayers: ${players}\n${schedule} • [Jump to lobby](${messageUrl})`;
             });
             // Discord limits a single embed description to 4096 characters.
             let description = '';

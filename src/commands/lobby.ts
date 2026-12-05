@@ -100,7 +100,9 @@ import {
         const schedule = lobby.startsAt === undefined
           ? 'Not scheduled'
           : `<t:${Math.floor(lobby.startsAt / 1000)}:f>`;
-        return `**${game}** (${lobby.players.length}/${lobby.size}) — <@${lobby.creatorId}>\n${schedule}`;
+        const players = lobby.players.map(id => `<@${id}>`).join(', ') || '*Empty*';
+        const messageUrl = `https://discord.com/channels/${interaction.guildId ?? '@me'}/${lobby.channelId}/${lobby.id}`;
+        return `**${game}** (${lobby.players.length}/${lobby.size}) — <@${lobby.creatorId}>\nPlayers: ${players}\n${schedule} • [Jump to lobby](${messageUrl})`;
       });
       // Discord limits a single embed description to 4096 characters.
       let description = '';
