@@ -4,12 +4,11 @@ import {
   Events,
   GatewayIntentBits,
   ChatInputCommandInteraction,
-  ButtonInteraction,
 } from 'discord.js';
 import * as dotenv from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
-import { lobbyManager } from './lib/LobbyManager';
+import { handleButton } from './lib/lobbyButtons';
 
 dotenv.config(); // loads DISCORD_TOKEN, CLIENT_ID, GUILD_ID
 
@@ -75,40 +74,6 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
   }
 });
-
-async function handleButton(interaction: ButtonInteraction) {
-  try {
-    await interaction.deferUpdate();
-    const [action, lobbyId] = interaction.customId.split(':');
-    const lobby = lobbyManager.get(lobbyId);
-    if (!lobby) return;
-
-    if (action === 'join') {
-      if (!lobby.players.includes(interaction.user.id) && lobby.players.length < lobby.size) {
-        lobby.players.push(interaction.user.id);
-      }
-    } else if (action === 'leave') {
-      lobby.players = lobby.players.filter((id) => id !== interaction.user.id);
-    }
-
-    const channel = await interaction.client.channels.fetch(lobby.channelId);
-    if (!channel?.isTextBased()) return;
-
-    const msg = await channel.messages.fetch(lobby.id);
-    const embed = msg.embeds[0].toJSON();
-    embed.title = `${lobby.game.toUpperCase()} lobby (${lobby.players.length}/${lobby.size})`;
-    embed.description = lobby.players.map((id) => `<@${id}>`).join('\n') || '*Empty*';
-    await msg.edit({ embeds: [embed] });
-
-    if (lobby.players.length === lobby.size && channel?.isTextBased()) {
-      await (channel as any).send(
-        `🚀  Lobby full! ${lobby.players.map((id) => `<@${id}>`).join(' ')}`
-      );
-    }
-  } catch (error) {
-    console.error('Button handler error:', error);
-  }
-}
 
 /* ------------------------------------------------------------------ */
 /* 5. Login                                                           */

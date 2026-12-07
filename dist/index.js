@@ -50,7 +50,7 @@ const discord_js_1 = require("discord.js");
 const dotenv = __importStar(require("dotenv"));
 const node_fs_1 = __importDefault(require("node:fs"));
 const node_path_1 = __importDefault(require("node:path"));
-const LobbyManager_1 = require("./lib/LobbyManager");
+const lobbyButtons_1 = require("./lib/lobbyButtons");
 dotenv.config(); // loads DISCORD_TOKEN, CLIENT_ID, GUILD_ID
 /* ------------------------------------------------------------------ */
 /* 2. Instantiate client and commands collection                      */
@@ -78,7 +78,7 @@ exports.client.once(discord_js_1.Events.ClientReady, (bot) => {
 exports.client.on(discord_js_1.Events.InteractionCreate, (interaction) => __awaiter(void 0, void 0, void 0, function* () {
     // Handle buttons
     if (interaction.isButton()) {
-        yield handleButton(interaction);
+        yield (0, lobbyButtons_1.handleButton)(interaction);
         return;
     }
     // Handle slash commands
@@ -100,39 +100,6 @@ exports.client.on(discord_js_1.Events.InteractionCreate, (interaction) => __awai
         }
     }
 }));
-function handleButton(interaction) {
-    return __awaiter(this, void 0, void 0, function* () {
-        try {
-            yield interaction.deferUpdate();
-            const [action, lobbyId] = interaction.customId.split(':');
-            const lobby = LobbyManager_1.lobbyManager.get(lobbyId);
-            if (!lobby)
-                return;
-            if (action === 'join') {
-                if (!lobby.players.includes(interaction.user.id) && lobby.players.length < lobby.size) {
-                    lobby.players.push(interaction.user.id);
-                }
-            }
-            else if (action === 'leave') {
-                lobby.players = lobby.players.filter((id) => id !== interaction.user.id);
-            }
-            const channel = yield interaction.client.channels.fetch(lobby.channelId);
-            if (!(channel === null || channel === void 0 ? void 0 : channel.isTextBased()))
-                return;
-            const msg = yield channel.messages.fetch(lobby.id);
-            const embed = msg.embeds[0].toJSON();
-            embed.title = `${lobby.game.toUpperCase()} lobby (${lobby.players.length}/${lobby.size})`;
-            embed.description = lobby.players.map((id) => `<@${id}>`).join('\n') || '*Empty*';
-            yield msg.edit({ embeds: [embed] });
-            if (lobby.players.length === lobby.size && (channel === null || channel === void 0 ? void 0 : channel.isTextBased())) {
-                yield channel.send(`🚀  Lobby full! ${lobby.players.map((id) => `<@${id}>`).join(' ')}`);
-            }
-        }
-        catch (error) {
-            console.error('Button handler error:', error);
-        }
-    });
-}
 /* ------------------------------------------------------------------ */
 /* 5. Login                                                           */
 /* ------------------------------------------------------------------ */
